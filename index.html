@@ -131,6 +131,21 @@ input[type=range]{padding:0;border:0;accent-color:#1f4fd8}
 .dec{counter-reset:d;display:grid;gap:10px;margin-top:18px;padding:0;list-style:none}
 .dec li{counter-increment:d;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:12px;padding:12px}
 .dec li::before{content:counter(d);width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:22px}
+.vgrid h3{font-size:18px}
+.vlg{font-size:14px;color:var(--mut);margin:6px 0 8px}
+.vh{margin-top:40px;font-size:22px}
+.vt{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.vt th,.vt td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.vt th{font-size:14px;color:var(--mut);font-weight:700}
+.vt td.n,.vt th.n{text-align:right;font-variant-numeric:tabular-nums}
+.vt tr.t td{font-weight:800;border-top:2px solid var(--ink)}
+.vt td.neg{color:#d63a2f}
+.vnote{font-size:14px;color:var(--mut);margin-top:10px;max-width:80ch}
+.split{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:12px}
+.split i{display:block;height:100%}
+.fig text{font:12px Archivo,sans-serif;fill:var(--mut)}
+@media(max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}}
 .src h3{margin-top:18px;font-size:17px}.src ul{padding-left:20px}.src li{margin:6px 0;overflow-wrap:anywhere}
 @media(max-width:760px){.vp,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.forms{grid-template-columns:minmax(0,1fr)}.frow{grid-template-columns:3em minmax(0,1fr) 6.5em}.frow .track{grid-column:1/-1;order:5}}
 @media(max-width:480px){.vp{grid-template-columns:minmax(0,1fr)}.fdet dl{grid-template-columns:minmax(0,1fr)}}
@@ -266,7 +281,7 @@ table.sum tr.tot td{font-weight:800;font-size:18px;border:0}
  <h2>El proyecto Ziptool por dentro</h2>
  <p>Propuesta de valor, forma jurídica, análisis del entorno PEST(EL+A) con 23 factores, las tres estrategias que se derivan de él y las fuentes consultadas. Todo se puede filtrar y desplegar.</p>
 </div></section>
-<nav class="pnav" aria-label="Secciones del proyecto"><a href="#valor">Propuesta de valor</a><a href="#juridica">Forma jurídica</a><a href="#pest">Análisis PEST</a><a href="#estrategias">Estrategias</a><a href="#conclusion">Conclusión</a><a href="#fuentes">Fuentes</a></nav>
+<nav class="pnav" aria-label="Secciones del proyecto"><a href="#valor">Propuesta de valor</a><a href="#juridica">Forma jurídica</a><a href="#pest">Análisis PEST</a><a href="#estrategias">Estrategias</a><a href="#conclusion">Conclusión</a><a href="#viabilidad">Viabilidad económica</a><a href="#fuentes">Fuentes</a></nav>
 
 <section class="band" id="valor"><div class="wrap">
  <h2>Propuesta de valor</h2>
@@ -326,6 +341,43 @@ table.sum tr.tot td{font-weight:800;font-size:18px;border:0}
  </ol>
 </div></section>
 
+<section class="band" id="viabilidad"><div class="wrap">
+ <h2 id="vTitle">Viabilidad económico-financiera</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:70ch">Plan a cinco años (2027-2031) con una inversión inicial pequeña gracias a no tener inventario. Elige un escenario y todas las cifras de esta sección se recalculan.</p>
+ <div class="tabs" id="vsc" role="tablist" style="flex-wrap:wrap"></div>
+ <div class="kpis" id="vkpi" style="margin-top:6px"></div>
+
+ <div class="vgrid">
+  <div><h3>Ingresos y gastos por año (€)</h3><p class="vlg"><span class="leg" style="background:#1f4fd8"></span>Ingresos <span class="leg" style="background:#f0a020;margin-left:12px"></span>Gastos totales</p><div class="fig" id="vbars" style="min-height:260px"><svg aria-label="Gráfico de ingresos y gastos por año"></svg></div></div>
+  <div><h3>Flujo de caja acumulado del proyecto (€)</h3><p class="vlg">Cuando la línea cruza el cero se ha recuperado la inversión (payback).</p><div class="fig" id="vline" style="min-height:260px"><svg aria-label="Gráfico del flujo de caja acumulado"></svg></div></div>
+ </div>
+
+ <h3 class="vh">1. Plan de inversiones iniciales y financiación</h3>
+ <div class="vgrid">
+  <div class="scroll"><table class="vt"><thead><tr><th>Inversión inicial</th><th class="n">€</th></tr></thead><tbody id="vinv"></tbody></table></div>
+  <div>
+   <div class="scroll"><table class="vt"><thead><tr><th>Financiación</th><th class="n">€</th><th class="n">%</th></tr></thead><tbody id="vfin"></tbody></table></div>
+   <div class="split" id="vsplit" aria-hidden="true"></div>
+  </div>
+ </div>
+
+ <h3 class="vh">2. Presupuesto de ingresos y gastos</h3>
+ <div class="scroll"><table class="vt" id="vpyg"></table></div>
+
+ <h3 class="vh">3. Tesorería y flujos de caja</h3>
+ <div class="scroll"><table class="vt" id="vtes"></table></div>
+ <p class="vnote" id="vtesnote"></p>
+
+ <h3 class="vh">4. Ratios financieros</h3>
+ <div class="scroll"><table class="vt" id="vrat"></table></div>
+
+ <h3 class="vh">5. VAN, TIR y payback: análisis de sensibilidad</h3>
+ <div class="scroll"><table class="vt" id="vsens"></table></div>
+ <p class="vnote">VAN calculado al 8 %. Flujo de caja del proyecto = resultado de explotación − impuesto + amortizaciones. Escenario optimista: +30 % de actividad, alquiler medio de 33 € y 45 % de seguros. Pesimista: −25 % de actividad, 28 € y 35 %.</p>
+ <div class="verdict" id="vverdict" style="margin-top:16px"></div>
+ <p class="vnote" style="margin-top:14px">Todas las cifras son supuestos del grupo, no datos reales. Se explican y se pueden cambiar en el Excel: <a href="Ziptool_viabilidad.xlsx">descargar el Excel de viabilidad</a>.</p>
+</div></section>
+
 <section class="band alt src" id="fuentes"><div class="wrap">
  <h2>Fuentes consultadas</h2>
  <div id="srcs"></div>
@@ -340,6 +392,7 @@ table.sum tr.tot td{font-weight:800;font-size:18px;border:0}
 <dialog id="dlg"><form class="dlg" id="rent" method="dialog">
  <div class="top"><div><h3 id="dTitle"></h3><p class="meta" id="dMeta" style="color:var(--mut);font-size:14px;margin-top:4px"></p></div><button class="x" type="button" id="dClose" aria-label="Cerrar">×</button></div>
  <div class="dates"><label>Recogida<input type="date" id="dFrom" required></label><label>Devolución<input type="date" id="dTo" required></label></div>
+ <label class="chk" style="font-weight:500"><input type="checkbox" id="dSeg"><span>Añadir seguro de daños (4 €): cubre roturas accidentales durante el alquiler</span></label>
  <table class="sum"><tbody id="dSum"></tbody></table>
  <p style="font-size:13px;color:var(--mut)">La fianza se devuelve al devolver la herramienta en buen estado. Puedes proponer otro precio al propietario por el chat.</p>
  <div id="dMsg"></div>
@@ -416,19 +469,19 @@ function sum(){
  const n=days();$("#dTo").min=$("#dFrom").value;
  if(n<1){$("#dSum").innerHTML=`<tr><td colspan="2">La devolución debe ser igual o posterior a la recogida.</td></tr>`;$("#dGo").disabled=true;return}
  $("#dGo").disabled=false;
- const base=cur.p*n,serv=Math.round(base*COM*100)/100;
+ const base=cur.p*n,serv=$("#dSeg").checked?4:0;
  $("#dSum").innerHTML=`<tr><td>${eur(cur.p)} × ${n} ${n===1?"día":"días"}</td><td>${eur(base)}</td></tr>
- <tr><td>Gastos de gestión Ziptool (${COM*100} %)</td><td>${eur(serv)}</td></tr>
+ ${serv?`<tr><td>Seguro de daños</td><td>${eur(serv)}</td></tr>`:""}
  <tr><td>Fianza (reembolsable)</td><td>${eur(cur.f)}</td></tr>
  <tr class="tot"><td>Total a pagar hoy</td><td>${eur(base+serv+cur.f)}</td></tr>`;
 }
-$("#dFrom").addEventListener("change",sum);$("#dTo").addEventListener("change",sum);
+$("#dFrom").addEventListener("change",sum);$("#dTo").addEventListener("change",sum);$("#dSeg").addEventListener("change",sum);
 $("#dClose").addEventListener("click",()=>$("#dlg").close());
 $("#rent").addEventListener("submit",e=>{e.preventDefault();if(days()<1)return;
  $("#dMsg").innerHTML=`<div class="okmsg">Solicitud enviada a ${esc(cur.o)} (simulación). Cuando acepte, quedaréis por el chat para la recogida en ${esc(cur.z)}.</div>`;$("#dGo").hidden=true});
 
 // cómo funciona
-const STEPS={inq:[["Busca","Escribe qué necesitas y filtra por tu barrio."],["Elige fechas","Ves el precio total, la fianza y la comisión antes de pagar."],["Paga seguro","El pago y la fianza quedan retenidos en Ziptool."],["Recoge y devuelve","Quedas con el vecino; al devolverla recuperas la fianza."]],
+const STEPS={inq:[["Busca","Escribe qué necesitas y filtra por tu barrio."],["Elige fechas","Ves el precio total y la fianza antes de pagar, y puedes añadir un seguro de daños."],["Paga seguro","El pago y la fianza quedan retenidos en Ziptool."],["Recoge y devuelve","Quedas con el vecino; al devolverla recuperas la fianza."]],
  prop:[["Publica gratis","Sube fotos, describe el estado y pon tu precio por día."],["Recibe solicitudes","Aceptas o negocias precio y duración con cada persona."],["Entrega","Verificamos al inquilino y su fianza antes de la entrega."],["Cobra","Recibes el pago, menos la comisión, al terminar el alquiler."]]};
 const showSteps=k=>{$("#steps").innerHTML=STEPS[k].map(([h,p],i)=>`<div class="step"><div class="n">${i+1}</div><h3>${h}</h3><p>${p}</p></div>`).join("");document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===k))};
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showSteps(b.dataset.tab)));showSteps("inq");
@@ -521,6 +574,95 @@ function strat(){
 $("#stabs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){si=+b.dataset.s;strat()}});
 $("#sbody").addEventListener("change",e=>{const k=e.target.dataset.a;if(!k)return;done[k]=e.target.checked;try{localStorage.setItem("zt-acc",JSON.stringify(done))}catch(_){}strat()});
 strat();
+
+// ===== viabilidad (mismo modelo que el Excel)
+const V={alq:[1500,3800,6500,9500,13000],dest:[20,45,80,120,160],anun:[2,5,8,12,15],fte:[0,0,.5,.75,1],
+ host:[1200,1400,1700,2000,2300],rc:[900,900,900,900,900],mkt:[6000,7000,8000,9000,10000],gest:[1800,1800,1800,1800,1800],
+ ofi:[0,1800,1800,1800,1800],mant:[0,2000,2000,2500,2500],otros:[600,650,700,750,800],
+ com:.15,segM:2,destP:3,pubP:40,pasP:.014,pasF:.25,verif:.5,smi:1221,pagas:14,ss:.315,tax:.15,k:.08,rate:.06,plazo:5,
+ inv:[["Desarrollo de la plataforma web",12000,5],["Marca, logotipo y dominio",400,5],["Equipos informáticos",1800,4]],
+ pm:[["Constitución de la SL",600],["Asesoría jurídica y condiciones",1500],["Campaña de lanzamiento",2000]],caja:6700,
+ fin:[["Capital social (4 socios × 2.500 €)",10000,"p"],["Subvención economía circular / emprendimiento",3000,"p"],["Préstamo bancario / ICO / ENISA",12000,"a"]]};
+const SCN=[{n:"Base",f:1,t:30,s:.40},{n:"Optimista",f:1.3,t:33,s:.45},{n:"Pesimista",f:.75,t:28,s:.35}];
+const YRS=["2027","2028","2029","2030","2031"],sum0=a=>a.reduce((x,y)=>x+y,0);
+const inmov=sum0(V.inv.map(x=>x[1])),pmT=sum0(V.pm.map(x=>x[1])),I0=inmov+pmT;
+const amort=[1,2,3,4,5].map(y=>sum0(V.inv.map(([,v,vida])=>y<=vida?v/vida:0)));
+const loan=V.fin[2][1],cuota=loan*V.rate/(1-(1+V.rate)**-V.plazo);
+const LT=[];{let b=loan;for(let y=0;y<5;y++){const it=b*V.rate,p=cuota-it;b-=p;LT.push({it,p,pend:b})}}
+function model(sc){
+ const r={ing:[],var:[],fij:[],ebitda:[],am:amort,int:LT.map(x=>x.it),is:[],bn:[],fcf:[],caja:[],cum:[]};
+ for(let y=0;y<5;y++){
+  const a=V.alq[y]*sc.f,ing=a*sc.t*V.com+a*sc.s*V.segM+V.dest[y]*sc.f*V.destP*12+V.anun[y]*V.pubP*12;
+  const vr=a*(sc.t*V.pasP+V.pasF+V.verif);
+  const fj=V.fte[y]*V.smi*V.pagas*(1+V.ss)+V.host[y]+V.rc[y]+V.mkt[y]+V.gest[y]+V.ofi[y]+V.mant[y]+V.otros[y];
+  const ebitda=ing-vr-fj,baii=ebitda-amort[y],bai=baii-r.int[y],is=Math.max(0,bai)*V.tax,bn=bai-is;
+  r.ing.push(ing);r.var.push(vr);r.fij.push(fj);r.ebitda.push(ebitda);r.is.push(is);r.bn.push(bn);
+  r.fcf.push(baii-Math.max(0,baii)*V.tax+amort[y]);
+ }
+ const f=[-I0,...r.fcf];let c=0;r.cum=f.map(x=>c+=x);
+ r.van=f.reduce((s,x,i)=>s+x/(1+V.k)**i,0);
+ r.tir=irr(f);r.pb=null;for(let i=1;i<6;i++)if(r.cum[i-1]<0&&r.cum[i]>=0){r.pb=i-1+(-r.cum[i-1])/f[i];break}
+ // tesorería y balance
+ let caja=V.caja,accA=0,res=-pmT;const cap=V.fin[0][1]+V.fin[1][1];r.bal=[];
+ r.bal.push({caja,act:inmov+caja,pn:cap+res,pcf:LT[0].p,pas:loan,baii:-pmT,bn:-pmT});
+ for(let y=0;y<5;y++){caja+=r.bn[y]+amort[y]-LT[y].p;accA+=amort[y];res+=r.bn[y];r.caja.push(caja);
+  r.bal.push({caja,act:inmov-accA+caja,pn:cap+res,pcf:y<4?LT[y+1].p:0,pas:LT[y].pend,baii:r.ebitda[y]-amort[y],bn:r.bn[y]})}
+ return r;
+}
+function irr(f){const npv=x=>f.reduce((s,v,i)=>s+v/(1+x)**i,0);let lo=-.99,hi=5;if(npv(lo)*npv(hi)>0)return null;for(let i=0;i<200;i++){const m=(lo+hi)/2;npv(lo)*npv(m)<=0?hi=m:lo=m}return(lo+hi)/2}
+const e0=n=>(Math.round(n)||0).toLocaleString("es-ES")+" €",pcf=n=>(n*100).toLocaleString("es-ES",{maximumFractionDigits:1})+" %",xx=n=>n.toLocaleString("es-ES",{maximumFractionDigits:2});
+const td=n=>`<td class="n${Math.round(n)<0?" neg":""}">${e0(n)}</td>`;
+let vs=0;const ALL=SCN.map(model);
+function vrender(){
+ const m=ALL[vs],s=SCN[vs];
+ $("#vsc").innerHTML=SCN.map((x,i)=>`<button class="chip" type="button" role="tab" data-v="${i}" aria-pressed="${i===vs}">Escenario ${x.n.toLowerCase()}</button>`).join("");
+ $("#vkpi").innerHTML=`<div><b>${e0(I0+V.caja)}</b><span>inversión y caja inicial</span></div><div><b style="color:${m.van>=0?SC.o:SC.a}">${e0(m.van)}</b><span>VAN al 8 %</span></div><div><b>${m.tir==null?"No existe":pcf(m.tir)}</b><span>TIR</span></div><div><b>${m.pb==null?"> 5 años":xx(m.pb)+" años"}</b><span>payback</span></div>`;
+ $("#vinv").innerHTML=V.inv.map(([n,v])=>`<tr><td>${n}</td>${td(v)}</tr>`).join("")+V.pm.map(([n,v])=>`<tr><td>${n}</td>${td(v)}</tr>`).join("")+`<tr><td>Tesorería inicial</td>${td(V.caja)}</tr><tr class="t"><td>Total necesidades</td>${td(I0+V.caja)}</tr>`;
+ const tf=sum0(V.fin.map(x=>x[1])),pr=V.fin.filter(x=>x[2]=="p").reduce((a,x)=>a+x[1],0);
+ $("#vfin").innerHTML=V.fin.map(([n,v,t])=>`<tr><td>${n} <span style="color:var(--mut)">· ${t=="p"?"propia":"ajena"}</span></td>${td(v)}<td class="n">${pcf(v/tf)}</td></tr>`).join("")+`<tr class="t"><td>Total financiación</td>${td(tf)}<td class="n">100 %</td></tr>`;
+ $("#vsplit").innerHTML=`<i style="width:${pr/tf*100}%;background:#1f4fd8"></i><i style="width:${(1-pr/tf)*100}%;background:#f0a020"></i>`;
+ const hd=`<thead><tr><th></th>${YRS.map((y,i)=>`<th class="n">Año ${i+1} · ${y}</th>`).join("")}</tr></thead>`;
+ const row=(l,a,t)=>`<tr${t?' class="t"':""}><td>${l}</td>${a.map(td).join("")}</tr>`;
+ const baii=m.ebitda.map((x,i)=>x-amort[i]);
+ $("#vpyg").innerHTML=hd+"<tbody>"+row("Alquileres realizados (nº)",[]).replace("</tr>",V.alq.map(a=>`<td class="n">${Math.round(a*s.f).toLocaleString("es-ES")}</td>`).join("")+"</tr>")+
+  row("Ingresos totales",m.ing,1)+row("Costes variables (pasarela, verificación)",m.var.map(x=>-x))+row("Gastos fijos (personal, marketing, hosting…)",m.fij.map(x=>-x))+
+  row("EBITDA",m.ebitda,1)+row("Amortizaciones",amort.map(x=>-x))+row("Intereses del préstamo",m.int.map(x=>-x))+row("Impuesto sobre Sociedades",m.is.map(x=>-x))+row("Resultado neto",m.bn,1)+"</tbody>";
+ $("#vtes").innerHTML=hd+"<tbody>"+row("Cash flow económico (resultado + amortizaciones)",m.bn.map((b,i)=>b+amort[i]))+row("Devolución del préstamo",LT.map(x=>-x.p))+row("Saldo final de tesorería",m.caja,1)+"</tbody>";
+ const mn=Math.min(...m.caja);
+ $("#vtesnote").textContent=mn<0?`Atención: la caja se queda en negativo (mínimo ${e0(mn)}). En este escenario haría falta una póliza de crédito o más aportación de los socios.`:`Empezamos con ${e0(V.caja)} de caja tras invertir. La caja nunca baja de ${e0(mn)}, así que se pueden pagar todas las obligaciones sin pedir más financiación.`;
+ const B=m.bal,hd0=`<thead><tr><th></th><th class="n">Año 0</th>${YRS.map((y,i)=>`<th class="n">Año ${i+1}</th>`).join("")}<th>Qué mide</th></tr></thead>`;
+ const rr=(l,f,fm,q)=>`<tr><td>${l}</td>${B.map(b=>{const v=f(b);return `<td class="n${typeof v=="number"&&v<0?" neg":""}">${typeof v=="number"?fm(v):v}</td>`}).join("")}<td style="white-space:normal;min-width:16em;color:var(--mut);font-size:14px">${q}</td></tr>`;
+ $("#vrat").innerHTML=hd0+"<tbody>"+rr("Liquidez",b=>b.pcf?b.caja/b.pcf:"Sin deuda",v=>xx(v),"Activo corriente / pasivo corriente. Mejor por encima de 1,5.")+
+  rr("Solvencia",b=>b.pas>0.5?b.act/b.pas:"Sin deuda",v=>xx(v),"Activo total / deudas. Mejor por encima de 1,5.")+
+  rr("Endeudamiento",b=>b.pn>0?b.pas/b.pn:"PN negativo",v=>xx(v),"Deudas / patrimonio neto. Mejor por debajo de 1.")+
+  rr("ROA",b=>b.baii/b.act,pcf,"Rentabilidad económica: BAII / activo total.")+
+  rr("ROE",b=>b.pn>0?b.bn/b.pn:"PN negativo",pcf,"Rentabilidad financiera: resultado neto / patrimonio neto.")+"</tbody>";
+ $("#vsens").innerHTML=`<thead><tr><th></th>${SCN.map((x,i)=>`<th class="n"${i===vs?' style="color:var(--ink)"':""}>${x.n}</th>`).join("")}</tr></thead><tbody>`+
+  `<tr><td>Ingresos año 5</td>${ALL.map(a=>td(a.ing[4])).join("")}</tr><tr><td>Resultado neto año 5</td>${ALL.map(a=>td(a.bn[4])).join("")}</tr>`+
+  `<tr class="t"><td>VAN</td>${ALL.map(a=>td(a.van)).join("")}</tr><tr><td>TIR</td>${ALL.map(a=>`<td class="n">${a.tir==null?"No existe":pcf(a.tir)}</td>`).join("")}</tr>`+
+  `<tr><td>Payback</td>${ALL.map(a=>`<td class="n">${a.pb==null?"Más de 5 años":xx(a.pb)+" años"}</td>`).join("")}</tr><tr><td>¿Viable?</td>${ALL.map(a=>`<td class="n" style="font-weight:800;color:${a.van>0?SC.o:SC.a}">${a.van>0?"Sí":"No"}</td>`).join("")}</tr></tbody>`;
+ $("#vverdict").innerHTML=vs===0?`<b>Conclusión:</b> en el escenario base el proyecto es viable: VAN de ${e0(m.van)}, TIR del ${pcf(m.tir)} (mayor que el 8 % exigido) y la inversión se recupera en unos ${xx(m.pb)} años. El año 1 es el más delicado (pérdidas y poca caja), y si la actividad cae un 25 % el proyecto deja de compensar: por eso es clave la estrategia de lanzamiento hiperlocal.`:
+  vs===1?`<b>Escenario optimista:</b> con un 30 % más de actividad, la inversión se recupera en ${xx(m.pb)} años y el VAN sube a ${e0(m.van)}.`:
+  `<b>Escenario pesimista:</b> con un 25 % menos de actividad el VAN es negativo (${e0(m.van)}) y la caja se agota. Habría que recortar gastos fijos (retrasar contrataciones) o conseguir más financiación.`;
+ drawV();
+}
+function drawV(){
+ const m=ALL[vs],nar=s=>s.clientWidth<520;
+ {const s=$("#vbars svg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const g=m.ing.map((x,i)=>m.var[i]+m.fij[i]+amort[i]+m.int[i]),mx=Math.max(...m.ing,...g)*1.1,pl=nar(s)?40:56,pb=26,bw=(W-pl)/5;
+  const y=v=>H-pb-(v/mx)*(H-pb-10);let o="";for(let t=0;t<=4;t++){const v=mx/4*t;o+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v/1000)}k</text>`}
+  m.ing.forEach((v,i)=>{const x=pl+i*bw,w=Math.min(28,bw*.32);o+=`<rect x="${x+bw/2-w-2}" y="${y(v)}" width="${w}" height="${H-pb-y(v)}" rx="3" fill="#1f4fd8"/><rect x="${x+bw/2+2}" y="${y(g[i])}" width="${w}" height="${H-pb-y(g[i])}" rx="3" fill="#f0a020"/><text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${nar(s)?"A"+(i+1):"Año "+(i+1)}</text>`});
+  s.innerHTML=o;}
+ {const s=$("#vline svg"),W=s.clientWidth,H=s.clientHeight;const c=m.cum,mx=Math.max(...c,0),mn=Math.min(...c,0),pl=nar(s)?40:56,pb=26,pt=12;
+  const x=i=>pl+(W-pl-14)*i/5,y=v=>pt+(mx-v)/(mx-mn||1)*(H-pb-pt);let o="";
+  [mn,0,mx].forEach(v=>{o+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity="${v===0?.5:.12}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v/1000)}k</text>`});
+  o+=`<polyline points="${c.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="#1f4fd8" stroke-width="3"/>`;
+  c.forEach((v,i)=>{o+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${v<0?"#d63a2f":"#1f4fd8"}"/><text x="${x(i)}" y="${H-8}" text-anchor="middle">${i}</text>`});
+  if(m.pb!=null){const px=x(m.pb);o+=`<line x1="${px}" x2="${px}" y1="${pt}" y2="${H-pb}" stroke="#0c7a43" stroke-dasharray="4 4"/><text x="${px+120>W?px-6:px+6}" text-anchor="${px+120>W?"end":"start"}" y="${pt+12}" style="fill:#0c7a43;font-weight:700">payback ${xx(m.pb)} años</text>`}
+  s.innerHTML=o;}
+}
+$("#vsc").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){vs=+b.dataset.v;vrender()}});
+const vro=new ResizeObserver(drawV);vro.observe($("#vbars"));vro.observe($("#vline"));
+vrender();
 
 // ===== fuentes
 const SRC={"Políticas y legales":[["Real Decreto 126/2026 (SMI 2026), BOE","https://www.boe.es/buscar/act.php?id=BOEA-2026-3815"],["Fieldfisher, resumen del RD 126/2026","https://www.fieldfisher.com/es-es/locations/espana/actualidad/salario-minimo-interprofesional-2026"],["MITECO, derecho a reparar y Directiva (UE) 2024/1799","https://www.miteco.gob.es/content/dam/miteco/es/calidad-y-evaluacion-ambiental/Boletin_N25_baja%20v4.pdf"],["El Español, la ley del Derecho a Reparar (31/07/2026)","https://www.elespanol.com/enclave-ods/historias/20260731/ley-derecho-reparar-pone-cuerdas-espana-directiva-quedo-debajo-expectativas/1003744339403_0.html"],["El Español, anteproyecto de Ley de Consumo Sostenible (04/10/2026)","https://www.elespanol.com/omicrono/20261004/vigor-reparacion-electrodomestico-inviable-deberan-ofrecer-reacondicionado/1003744393805_0.amp.html"],["Ministerio de Hacienda, reglamento DAC7 (30/01/2024)","https://www.hacienda.gob.es/Documentacion/Publico/GabineteMinistro/NotasPrensa/2024/CONSEJO-MINISTROS/30-01-24-NP-CM-RD-Reglamento-Trasposicion-DAC7.pdf"],["Guía Fiscal, DAC7 y plataformas digitales 2026","https://guiafiscal.es/autonomos/dac7-plataformas-digitales-2026/"]],
