@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ziptool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico, vecinal, confiado — como la ferretería del barrio, pero entre vecinos
+   IDEA: el panel perforado del taller donde cuelgan las herramientas
+   PICTURE: un tablero de agujeros con herramientas colgadas y etiquetas de precio por día
+   COLOUR and TYPE: azul cobalto dominante, blanco, amarillo de seguridad como acento; Archivo 800/400
+   LAYOUT: cabecera, héroe con buscador + tablero, catálogo filtrable, cómo funciona, confianza, publicar, modelo, pie */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);--ink:light-dark(#0f1630,#eef1fb);--mut:light-dark(#4b5578,#a9b2d4);
+--blue:light-dark(#1f4fd8,#2a5be6);--blue2:light-dark(#173ea9,#1b3c9e);--y:#ffd23f;--card:light-dark(#f3f5fc,#16204a);
+--line:light-dark(#d9def0,#26326a);--ok:light-dark(#0c7a43,#4fd08c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:20px}
+p{margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;font-weight:700;cursor:pointer;background:var(--y);color:#0f1630}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btn.blue{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* nav */
+header{position:sticky;top:0;z-index:20;background:var(--blue2);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto;align-items:center}
+nav a{text-decoration:none;font-weight:500;padding:8px 2px}
+nav a:hover{text-decoration:underline}
+/* hero */
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p.lead{font-size:17px;margin:16px 0 22px;max-width:52ch;color:#e3e9ff}
+.search{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;background:#fff;padding:8px;border-radius:14px}
+.search input,.search select{border:0;background:#eef1fb;color:#0f1630;border-radius:9px;padding:10px 12px;min-height:44px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-size:14px;color:#e3e9ff}
+.stats b{display:block;font-size:22px;color:#fff}
+.fig{position:relative;min-height:340px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* catalog */
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tool{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tool .pic{height:120px;border-radius:12px;background:var(--blue);display:grid;place-items:center}
+.tool .pic svg{width:70%;height:90%}
+.tool .meta{font-size:14px;color:var(--mut)}
+.tool .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.price{font-weight:800;font-size:20px;white-space:nowrap}.price small{font-size:13px;font-weight:500;color:var(--mut)}
+.badge{font-size:13px;background:var(--y);color:#0f1630;padding:2px 8px;border-radius:6px;font-weight:700;align-self:flex-start}
+.empty{padding:30px;text-align:center;color:var(--mut);background:var(--card);border-radius:16px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+/* steps */
+.alt{background:var(--card)}
+.tabs{display:flex;gap:8px;margin:18px 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{background:var(--bg);border-radius:16px;padding:18px}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.step p{color:var(--mut);margin-top:6px;font-size:15px}
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.trust div{border-top:4px solid var(--blue);padding-top:12px}
+.trust p{color:var(--mut);margin-top:6px}
+/* publish */
+.pub{background:var(--blue2);color:#fff}
+.pub .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+form.calc{display:grid;gap:14px;background:#fff;color:#0f1630;padding:20px;border-radius:16px}
+form.calc label{display:grid;gap:6px;font-weight:500;font-size:15px}
+form.calc input,form.calc select{border:1.5px solid #c9d0ea;border-radius:9px;padding:10px;min-height:44px;background:#fff;color:#0f1630}
+input[type=range]{padding:0;border:0;accent-color:#1f4fd8}
+.earn{font-size:clamp(44px,7vw,72px);font-weight:800;line-height:1;color:var(--y);margin:16px 0 6px}
+.pub ul{padding-left:18px;color:#e3e9ff}
+/* model */
+.model{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.model div{background:var(--card);border-radius:16px;padding:18px}
+.model b{font-size:28px;display:block;color:var(--blue)}
+.model p{color:var(--mut);margin-top:6px;font-size:15px}
+.scroll{overflow-x:auto}
+/* proyecto */
+.proj{background:var(--blue2);color:#fff}
+.proj p{color:#e3e9ff;max-width:70ch;margin-top:12px}
+@media(min-width:900px){.pnav{position:sticky;top:58px;z-index:10}}
+.pnav{background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px 18px;overflow-x:auto;padding:10px max(5vw,16px);white-space:nowrap}
+.pnav a{flex:none;text-decoration:none;font-weight:500;padding:6px 2px;color:var(--mut)}.pnav a:hover{color:var(--ink)}
+.vp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.vp div{background:var(--card);border-radius:16px;padding:18px}.vp p{color:var(--mut);margin-top:8px;font-size:15px}
+.forms{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;margin-top:22px}
+.flist{display:grid;gap:8px;align-content:start}
+.flist button{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:700}
+.flist button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.fdet{background:var(--card);border-radius:16px;padding:20px}
+.fdet dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 16px;margin:14px 0 0}
+.fdet dt{font-weight:700}.fdet dd{margin:0;color:var(--mut)}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);border-left:4px solid var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.kpis div{background:var(--card);border-radius:14px;padding:14px}
+.kpis b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.kpis span{font-size:14px;color:var(--mut)}
+.leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.o{background:#1f4fd8}.a{background:#d63a2f}.m{background:#e0a800}
+.catsum{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.catsum th,.catsum td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.catsum td.num,.catsum th.num{text-align:right;white-space:nowrap}
+.frows{display:grid;gap:6px;margin-top:14px}
+.frow{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1.1fr) 7.5em;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);cursor:pointer;border:0;color:var(--ink);text-align:left;width:100%;min-height:44px}
+.frow:hover,.frow[aria-expanded=true]{outline:2px solid var(--blue)}
+.frow code{font-weight:800;font-family:inherit}
+.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.track i{display:block;height:100%;border-radius:7px}
+.sg{font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
+.fx{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:-2px 0 6px}
+.fx p{color:var(--mut);margin-top:6px;font-size:15px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--y);color:#0f1630;font-weight:700;margin-top:8px}
+.strat{display:grid;gap:16px;margin-top:18px}
+.sbody{background:var(--card);border-radius:16px;padding:20px}
+.sbody h3{margin-bottom:4px}.sbody .cross{font-size:14px;color:var(--mut)}
+.sbody ul{margin:10px 0 0;padding-left:20px}.sbody li{margin:4px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:#1f4fd8;flex:none}
+.bar2{height:10px;border-radius:5px;background:var(--line);margin-top:12px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.dec{counter-reset:d;display:grid;gap:10px;margin-top:18px;padding:0;list-style:none}
+.dec li{counter-increment:d;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:12px;padding:12px}
+.dec li::before{content:counter(d);width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.src h3{margin-top:18px;font-size:17px}.src ul{padding-left:20px}.src li{margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:760px){.vp,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.forms{grid-template-columns:minmax(0,1fr)}.frow{grid-template-columns:3em minmax(0,1fr) 6.5em}.frow .track{grid-column:1/-1;order:5}}
+@media(max-width:480px){.vp{grid-template-columns:minmax(0,1fr)}.fdet dl{grid-template-columns:minmax(0,1fr)}}
+footer{background:#0b1128;color:#c7cde6;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
+/* modal */
+dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(8,12,30,.6)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.x{background:none;border:0;font-size:26px;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px}
+.dlg label{display:grid;gap:6px;font-weight:500}
+.dlg input{border:1.5px solid var(--line);border-radius:9px;padding:10px;min-height:44px;background:var(--card);color:var(--ink)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table.sum{width:100%;border-collapse:collapse;font-size:15px}
+table.sum td{padding:6px 0;border-bottom:1px solid var(--line)}
+table.sum td:last-child{text-align:right;white-space:nowrap}
+table.sum tr.tot td{font-weight:800;font-size:18px;border:0}
+.okmsg{background:var(--card);border-left:4px solid var(--ok);padding:12px;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;transition:transform .3s;z-index:50;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}.peg g.t{animation:none!important}}
+.peg g.t{transform-box:fill-box;transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.6deg)}}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hero .wrap,.pub .wrap{grid-template-columns:minmax(0,1fr)}.trust,.model{grid-template-columns:minmax(0,1fr)}nav{margin-left:0}}
+@media(max-width:600px){.search{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.fig{min-height:280px}.dates{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-taladro" viewBox="0 0 120 100"><rect x="18" y="20" width="70" height="30" rx="10" fill="#ffd23f"/><rect x="88" y="29" width="26" height="10" rx="3" fill="#c9d0ea"/><path d="M38 50h26l-6 42H44z" fill="#0f1630"/><rect x="18" y="20" width="70" height="8" rx="4" fill="#fff" opacity=".45"/><circle cx="34" cy="35" r="5" fill="#0f1630"/></symbol>
+  <symbol id="i-hidro" viewBox="0 0 120 100"><rect x="14" y="30" width="56" height="50" rx="10" fill="#ffd23f"/><rect x="14" y="30" width="56" height="10" rx="5" fill="#fff" opacity=".45"/><circle cx="26" cy="86" r="10" fill="#0f1630"/><circle cx="60" cy="86" r="10" fill="#0f1630"/><path d="M70 50q30 0 34-26" stroke="#c9d0ea" stroke-width="5" fill="none"/><rect x="96" y="10" width="8" height="20" rx="3" fill="#0f1630"/></symbol>
+  <symbol id="i-cesped" viewBox="0 0 120 100"><path d="M10 52h70l10 26H6z" fill="#ffd23f"/><path d="M10 52h70l3 8H8z" fill="#fff" opacity=".45"/><circle cx="22" cy="82" r="10" fill="#0f1630"/><circle cx="78" cy="82" r="10" fill="#0f1630"/><path d="M76 52 106 12" stroke="#c9d0ea" stroke-width="6" stroke-linecap="round"/><path d="M98 10h16" stroke="#0f1630" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="i-motosierra" viewBox="0 0 120 100"><rect x="10" y="34" width="48" height="34" rx="10" fill="#ffd23f"/><rect x="10" y="34" width="48" height="8" rx="4" fill="#fff" opacity=".45"/><path d="M58 40h50a10 10 0 0 1 0 22H58z" fill="#c9d0ea" stroke="#0f1630" stroke-width="4" stroke-dasharray="4 3"/><path d="M14 34q10-22 34 0" stroke="#0f1630" stroke-width="6" fill="none"/></symbol>
+  <symbol id="i-escalera" viewBox="0 0 120 100"><path d="M40 6 22 96M80 6l18 90" stroke="#ffd23f" stroke-width="8" stroke-linecap="round"/><path d="M36 26h48M31 50h58M26 74h68" stroke="#c9d0ea" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="i-lijadora" viewBox="0 0 120 100"><rect x="20" y="56" width="80" height="18" rx="5" fill="#0f1630"/><path d="M30 56q4-36 40-36h10q14 0 14 18v18z" fill="#ffd23f"/><path d="M40 30q10-10 30-10" stroke="#fff" stroke-width="5" opacity=".5" fill="none"/><rect x="20" y="72" width="80" height="6" rx="3" fill="#c9d0ea"/></symbol>
+  <symbol id="i-sierra" viewBox="0 0 120 100"><circle cx="70" cy="62" r="28" fill="#c9d0ea" stroke="#0f1630" stroke-width="3" stroke-dasharray="5 3"/><path d="M20 40h50a16 16 0 0 1 16 16v4H20z" fill="#ffd23f"/><rect x="20" y="40" width="66" height="7" rx="3" fill="#fff" opacity=".45"/><rect x="14" y="20" width="12" height="40" rx="5" fill="#0f1630"/></symbol>
+ </defs>
+</svg>
+
+<header><div class="wrap">
+ <a class="logo" href="#inicio"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#ffd23f"/><path d="M8 9h14L9 21h14" stroke="#0f1630" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ziptool</a>
+ <nav aria-label="Principal"><a href="#catalogo">Herramientas</a><a href="#como">Cómo funciona</a><a href="#confianza">Seguridad</a><a href="#proyecto">El proyecto</a><a class="btn" href="#publicar">Alquila la tuya</a></nav>
+</div></header>
+
+<section class="hero band" id="inicio"><div class="wrap">
+ <div>
+  <h1>Alquila la herramienta que necesitas a un vecino, solo los días que la uses</h1>
+  <p class="lead">Ziptool conecta a quien tiene herramientas guardadas en el trastero con quien las necesita para un trabajo puntual en casa. Tú ahorras, el propietario gana un dinero extra y nadie compra un taladro para usarlo dos veces al año.</p>
+  <form class="search" id="hsearch" role="search">
+   <input id="q" type="search" placeholder="¿Qué necesitas? Taladro, hidrolimpiadora…" aria-label="Buscar herramienta">
+   <select id="zona" aria-label="Zona de Salamanca"><option value="">Toda Salamanca</option></select>
+   <button class="btn" type="submit">Buscar</button>
+  </form>
+  <div class="stats"><span><b>0 €</b>por publicar</span><span><b>Verificados</b>todos los usuarios</span><span><b>Fianza</b>en cada alquiler</span></div>
+ </div>
+ <div class="fig" aria-label="Panel de taller con herramientas colgadas y su precio por día">
+  <svg class="peg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid meet">
+   <defs><pattern id="holes" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="3" fill="#0b2a7a" opacity=".55"/></pattern></defs>
+   <rect x="16" y="24" width="488" height="340" rx="14" fill="#0b2a7a" opacity=".35"/>
+   <rect x="8" y="12" width="488" height="340" rx="14" fill="#e9d7b0"/>
+   <rect x="8" y="12" width="488" height="340" rx="14" fill="url(#holes)"/>
+   <rect x="8" y="12" width="488" height="10" rx="5" fill="#fff" opacity=".5"/>
+   <g id="pegtools"></g>
+  </svg>
+ </div>
+</div></section>
+
+<section class="band" id="catalogo"><div class="wrap">
+ <h2>Herramientas disponibles cerca de ti</h2>
+ <div class="bar" id="cats" role="group" aria-label="Categorías"></div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+  <p id="count" class="meta" style="color:var(--mut)"></p>
+  <label style="display:flex;gap:8px;align-items:center;font-size:15px">Ordenar
+   <select id="sort" style="min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px"><option value="rel">Destacadas primero</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option></select>
+  </label>
+ </div>
+ <div class="tools" id="tools" style="margin-top:14px"></div>
+ <p class="note">Anuncios de ejemplo para mostrar el funcionamiento de la plataforma.</p>
+</div></section>
+
+<section class="band alt" id="como"><div class="wrap">
+ <h2>Cómo funciona</h2>
+ <div class="tabs" role="tablist">
+  <button class="chip" role="tab" aria-pressed="true" data-tab="inq">Quiero alquilar</button>
+  <button class="chip" role="tab" aria-pressed="false" data-tab="prop">Tengo herramientas</button>
+ </div>
+ <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="confianza"><div class="wrap">
+ <h2>Confianza en cada préstamo</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:65ch">Alquilar a un desconocido solo funciona si los dos lados están tranquilos. Por eso Ziptool exige tres cosas en todos los alquileres, sin excepciones.</p>
+ <div class="trust">
+  <div><h3>Usuarios verificados</h3><p>Cada persona valida su identidad y su teléfono antes de alquilar o publicar. Sabes con quién quedas.</p></div>
+  <div><h3>Depósito de garantía</h3><p>El inquilino deja una fianza retenida en la plataforma. Se devuelve íntegra cuando el propietario confirma que la herramienta vuelve en buen estado.</p></div>
+  <div><h3>Pago seguro</h3><p>El dinero no pasa de mano en mano: se paga dentro de Ziptool y el propietario cobra cuando termina el alquiler.</p></div>
+ </div>
+</div></section>
+
+<section class="band pub" id="publicar"><div class="wrap">
+ <div>
+  <h2>¿Cuánto te puede dar lo que tienes en el trastero?</h2>
+  <p style="margin-top:12px;color:#e3e9ff">Publicar es gratis. Pones tu precio, decides los días disponibles y puedes negociar con cada persona la duración o el precio.</p>
+  <p class="earn" id="earn">0 €</p>
+  <p id="earnTxt" style="color:#e3e9ff">al mes, ya descontada la comisión de Ziptool</p>
+  <ul><li>Tú decides precio, fechas y condiciones</li><li>La fianza protege tu herramienta</li><li>Cobras al terminar cada alquiler</li></ul>
+ </div>
+ <form class="calc" id="calc">
+  <label>Herramienta<select id="cTool"></select></label>
+  <label>Precio por día (€)<input id="cPrice" type="number" min="1" max="200" step="1" value="12"></label>
+  <label>Días alquilada al mes: <span id="cDaysV">6</span><input id="cDays" type="range" min="1" max="20" value="6"></label>
+  <label>Tu nombre<input id="cName" type="text" autocomplete="given-name" placeholder="Ej. Lucía"></label>
+  <label>Barrio<select id="cZona"></select></label>
+  <button class="btn blue" type="submit">Publicar mi herramienta</button>
+  <p style="font-size:13px;color:#4b5578">Simulación: los anuncios que publiques aquí aparecen en el catálogo de esta página, pero no se envían a ningún sitio.</p>
+ </form>
+</div></section>
+
+<section class="band" id="modelo"><div class="wrap">
+ <h2>Un marketplace sin inventario propio</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:68ch">Ziptool no compra ni almacena herramientas: las ponen los vecinos. Eso reduce la inversión inicial y permite crecer barrio a barrio, empezando por Salamanca. Somos la primera plataforma de alquiler de herramientas entre particulares, apostando por la economía colaborativa: menos compras para un solo uso y más aprovechamiento de lo que ya existe.</p>
+ <div class="model">
+  <div><b>Comisión</b><p>Un porcentaje de cada alquiler completado. Solo ganamos cuando el propietario gana.</p></div>
+  <div><b>Visibilidad</b><p>Los propietarios pueden destacar su anuncio para salir primero en las búsquedas de su zona.</p></div>
+  <div><b>Publicidad</b><p>Espacios para ferreterías, tiendas de bricolaje y profesionales locales dentro de la plataforma.</p></div>
+ </div>
+</div></section>
+
+<section class="band proj" id="proyecto"><div class="wrap">
+ <h2>El proyecto Ziptool por dentro</h2>
+ <p>Propuesta de valor, forma jurídica, análisis del entorno PEST(EL+A) con 23 factores, las tres estrategias que se derivan de él y las fuentes consultadas. Todo se puede filtrar y desplegar.</p>
+</div></section>
+<nav class="pnav" aria-label="Secciones del proyecto"><a href="#valor">Propuesta de valor</a><a href="#juridica">Forma jurídica</a><a href="#pest">Análisis PEST</a><a href="#estrategias">Estrategias</a><a href="#conclusion">Conclusión</a><a href="#fuentes">Fuentes</a></nav>
+
+<section class="band" id="valor"><div class="wrap">
+ <h2>Propuesta de valor</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:70ch">Mucha gente necesita herramientas para un uso muy puntual, pocas veces al año. Comprarlas nuevas supone un desembolso grande y alquilarlas a una empresa, con su propio inventario, precios y condiciones, suele ser tedioso. Mientras tanto, otras personas tienen esas mismas herramientas cogiendo polvo en un rincón de casa.</p>
+ <div class="vp">
+  <div><h3>Para quien alquila</h3><p>Ahorra dinero y espacio: paga solo los días que usa la herramienta y elige entre varias opciones y precios de particulares cercanos.</p></div>
+  <div><h3>Para quien presta</h3><p>Convierte una herramienta parada en un ingreso extra, con verificación de usuarios, fianza y pago seguro.</p></div>
+  <div><h3>Lo que nos diferencia</h3><p>Sin inventario propio y entre particulares: se puede negociar precio y duración, buscando un beneficio para las dos partes.</p></div>
+ </div>
+ <div class="vp">
+  <div><h3>Público objetivo</h3><p>Aficionados al bricolaje y familias con trabajos puntuales en casa, empezando en Salamanca.</p></div>
+  <div><h3>Ingresos</h3><p>Comisión por cada alquiler, visibilidad destacada de anuncios y espacios publicitarios dentro de la plataforma.</p></div>
+  <div><h3>Enfoque</h3><p>Economía colaborativa y sostenible: menos herramientas fabricadas para usarse un par de veces al año.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="juridica"><div class="wrap">
+ <h2>Forma jurídica: Sociedad Limitada</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:70ch">Pulsa cada opción para comparar. Elegimos la SL porque protege el patrimonio personal de los socios, exige muy poco capital para empezar y encaja con un proyecto de varios socios que quiere escalar y, quizá, entrar inversores.</p>
+ <div class="forms">
+  <div class="flist" id="flist" role="group" aria-label="Formas jurídicas"></div>
+  <div class="fdet" id="fdet" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="band" id="pest"><div class="wrap">
+ <h2>Análisis PEST(EL+A): el entorno es favorable, pero lo legal pesa</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:70ch">Analizamos los factores del entorno general que no controlamos pero que nos afectan. Cada uno tiene un signo (oportunidad, amenaza o mixto) y un impacto de 1 (casi irrelevante) a 5 (decisivo). Pulsa un factor para ver su justificación y fuente.</p>
+ <div class="kpis" id="kpis"></div>
+ <div class="scroll"><table class="catsum" id="catsum"></table></div>
+ <div class="bar" id="fcat" role="group" aria-label="Filtrar por categoría"></div>
+ <div class="bar" id="fsig" role="group" aria-label="Filtrar por signo" style="margin-top:-8px"></div>
+ <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+  <p style="font-size:14px;color:var(--mut)"><span class="leg o"></span>Oportunidad <span class="leg a" style="margin-left:12px"></span>Amenaza <span class="leg m" style="margin-left:12px"></span>Mixto</p>
+  <label style="display:flex;gap:8px;align-items:center;font-size:15px">Ordenar <select id="fsort" style="min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px"><option value="cod">Por código</option><option value="imp">Por impacto</option></select></label>
+ </div>
+ <div class="frows" id="frows"></div>
+</div></section>
+
+<section class="band alt" id="estrategias"><div class="wrap">
+ <h2>Tres estrategias a partir del análisis</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:70ch">Cruzando fortalezas y debilidades con oportunidades y amenazas salen cuatro tipos de estrategia: ofensivas (F+O), defensivas (F+A), adaptativas (D+O) y de supervivencia (D+A). Elegimos las tres que responden a los factores de mayor impacto. Marca las acciones para seguir su avance.</p>
+ <div class="tabs" id="stabs" role="tablist" style="flex-wrap:wrap"></div>
+ <div class="strat" id="sbody"></div>
+ <p style="color:var(--mut);margin-top:16px;max-width:70ch">Las tres se refuerzan: la primera consigue masa crítica, la segunda hace que esa masa crítica confíe en nosotros y la tercera impide que los riesgos legales y la falta de recursos frenen el crecimiento. No hay una estrategia adaptativa aparte porque su idea principal, usar las ayudas para paliar la falta de recursos, ya está en la tercera.</p>
+</div></section>
+
+<section class="band" id="conclusion"><div class="wrap">
+ <h2>El momento es bueno; el éxito depende de la confianza y de cumplir la normativa</h2>
+ <p style="color:var(--mut);margin-top:10px;max-width:70ch">Nos impulsan tres fuerzas a la vez: precios al alza (IPC del 4,9 % en septiembre de 2026), una población que vive en pisos con poco espacio para guardar herramientas y una infraestructura digital madura (96 % usa internet, 60 % compra online), con un marco político que apuesta por la reutilización. Nos frenan lo legal (responsabilidad, seguros, obligaciones de plataforma, protección de datos) y la confianza entre desconocidos, dos frenos relacionados: resolver la confianza con verificación, reseñas, fianza y seguro reduce también el riesgo jurídico.</p>
+ <ol class="dec">
+  <li><span><b>Seguro y fianza desde el lanzamiento.</b> Responde a L3 y S3.</span></li>
+  <li><span><b>Enfoque hiperlocal</b> en un barrio o una ciudad para reducir emisiones, facilitar la confianza y acotar la logística (A3 y S3).</span></li>
+  <li><span><b>Asesoría fiscal y jurídica inicial</b> que confirme las obligaciones de DAC7, Servicios Digitales y RGPD (L1, L2 y L4).</span></li>
+  <li><span><b>Plan de estacionalidad:</b> ampliar el catálogo con limpieza, mudanzas, eventos y jardinería (E4).</span></li>
+  <li><span><b>Medir el impacto ambiental de forma honesta</b> y buscar ayudas de economía circular (P2, P3 y A1).</span></li>
+ </ol>
+</div></section>
+
+<section class="band alt src" id="fuentes"><div class="wrap">
+ <h2>Fuentes consultadas</h2>
+ <div id="srcs"></div>
+ <p style="color:var(--mut);margin-top:14px">Normas a consultar en el BOE y EUR-Lex (sin enlace verificado aún): Ley 7/2022 de residuos; Ley 28/2022 de empresas emergentes; Ley 13/2023; Reglamento (UE) 2022/2065 (Servicios Digitales); RGPD y LOPDGDD 3/2018; Código Civil (arrendamiento de cosas).</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <div><b style="color:#fff;font-size:18px">Ziptool</b><p style="margin-top:6px">Alquiler de herramientas entre particulares · Salamanca</p></div>
+ <div><p>Herramientas · Cómo funciona · Seguridad · Publicar</p><p style="margin-top:6px">Proyecto académico. Web de demostración.</p></div>
+</div></footer>
+
+<dialog id="dlg"><form class="dlg" id="rent" method="dialog">
+ <div class="top"><div><h3 id="dTitle"></h3><p class="meta" id="dMeta" style="color:var(--mut);font-size:14px;margin-top:4px"></p></div><button class="x" type="button" id="dClose" aria-label="Cerrar">×</button></div>
+ <div class="dates"><label>Recogida<input type="date" id="dFrom" required></label><label>Devolución<input type="date" id="dTo" required></label></div>
+ <table class="sum"><tbody id="dSum"></tbody></table>
+ <p style="font-size:13px;color:var(--mut)">La fianza se devuelve al devolver la herramienta en buen estado. Puedes proponer otro precio al propietario por el chat.</p>
+ <div id="dMsg"></div>
+ <button class="btn blue" type="submit" id="dGo">Solicitar alquiler</button>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const COM=0.15; // comisión de ejemplo
+const ZONAS=["Centro","Garrido","Pizarrales","Prosperidad","San José","Puente Ladrillo","Tejares","Santa Marta de Tormes"];
+const CATS=[["todas","Todas"],["taladro","Taladros"],["hidro","Hidrolimpiadoras"],["jardin","Jardín"],["madera","Madera"],["altura","Escaleras"]];
+const TIPOS={taladro:["Taladro","i-taladro"],hidro:["Hidrolimpiadora","i-hidro"],cesped:["Cortacésped","i-cesped"],moto:["Motosierra","i-motosierra"],escalera:["Escalera","i-escalera"],lijadora:["Lijadora","i-lijadora"],sierra:["Sierra circular","i-sierra"]};
+const CATOF={taladro:"taladro",hidro:"hidro",cesped:"jardin",moto:"jardin",escalera:"altura",lijadora:"madera",sierra:"madera"};
+let tools=[
+ {id:1,t:"taladro",n:"Taladro percutor Bosch 750 W",o:"Marta",z:"Garrido",p:6,f:40,d:true},
+ {id:2,t:"hidro",n:"Hidrolimpiadora Kärcher K4",o:"Javier",z:"Prosperidad",p:15,f:80,d:true},
+ {id:3,t:"cesped",n:"Cortacésped de gasolina 46 cm",o:"Ana",z:"Santa Marta de Tormes",p:18,f:100,d:false},
+ {id:4,t:"moto",n:"Motosierra eléctrica 40 cm",o:"Rubén",z:"Tejares",p:14,f:90,d:false},
+ {id:5,t:"escalera",n:"Escalera de aluminio 3 tramos",o:"Pilar",z:"Centro",p:8,f:50,d:false},
+ {id:6,t:"lijadora",n:"Lijadora orbital Makita",o:"Diego",z:"Pizarrales",p:7,f:40,d:false},
+ {id:7,t:"sierra",n:"Sierra circular 1400 W",o:"Elena",z:"San José",p:11,f:70,d:true},
+ {id:8,t:"taladro",n:"Atornillador a batería 18 V",o:"Iván",z:"Puente Ladrillo",p:5,f:30,d:false},
+ {id:9,t:"hidro",n:"Hidrolimpiadora compacta 1500 W",o:"Sara",z:"Centro",p:10,f:60,d:false}
+];
+let cat="todas",q="",zona="",sort="rel",cur=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n.toLocaleString("es-ES",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2800)};
+
+// panel del héroe
+const hang=[["taladro",40,60,"6 €/día"],["hidro",200,50,"15 €/día"],["escalera",360,40,"8 €/día"],["moto",40,210,"14 €/día"],["sierra",200,210,"11 €/día"],["cesped",360,210,"18 €/día"]];
+$("#pegtools").innerHTML=hang.map(([k,x,y,pr],i)=>`<g class="t" style="animation-delay:${i*-.7}s"><circle cx="${x+60}" cy="${y-6}" r="5" fill="#5a4a2a"/><path d="M${x+60} ${y-6}v8" stroke="#5a4a2a" stroke-width="3"/><use href="#${TIPOS[k][1]}" x="${x}" y="${y}" width="120" height="100"/><g transform="translate(${x+68} ${y+86})"><rect width="62" height="24" rx="5" fill="#fff"/><rect width="62" height="24" rx="5" fill="none" stroke="#1f4fd8" stroke-width="2"/><text x="31" y="16.5" text-anchor="middle" font-size="12" font-weight="700" fill="#0f1630" font-family="Archivo,sans-serif">${pr}</text></g></g>`).join("");
+
+// selects
+const zopts=ZONAS.map(z=>`<option>${z}</option>`).join("");
+$("#zona").insertAdjacentHTML("beforeend",zopts);$("#cZona").innerHTML=zopts;
+$("#cTool").innerHTML=Object.entries(TIPOS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join("");
+$("#cats").innerHTML=CATS.map(([k,n])=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join("");
+
+function render(){
+ let list=tools.filter(x=>(cat==="todas"||CATOF[x.t]===cat)&&(!zona||x.z===zona)&&(!q||(x.n+" "+TIPOS[x.t][0]).toLowerCase().includes(q)));
+ list.sort((a,b)=>sort==="asc"?a.p-b.p:sort==="desc"?b.p-a.p:(b.d-a.d)||b.id-a.id);
+ $("#count").textContent=list.length+(list.length===1?" herramienta":" herramientas")+(zona?" en "+zona:" en Salamanca");
+ $("#tools").innerHTML=list.length?list.map(x=>`<article class="tool">
+  <div class="pic"><svg viewBox="0 0 120 100" aria-hidden="true"><use href="#${TIPOS[x.t][1]}"/></svg></div>
+  ${x.d?'<span class="badge">Destacado</span>':""}
+  <h3 style="font-size:17px">${esc(x.n)}</h3>
+  <p class="meta">${esc(x.o)} · ${esc(x.z)}<br>Fianza ${eur(x.f)}</p>
+  <div class="row"><span class="price">${eur(x.p)} <small>/día</small></span><button class="btn blue" type="button" data-id="${x.id}">Alquilar</button></div>
+ </article>`).join(""):`<div class="empty" style="grid-column:1/-1">No hay herramientas con esos filtros. Prueba otra zona o <button class="btn ghost" type="button" id="reset">quita los filtros</button></div>`;
+}
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;document.querySelectorAll("#cats .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));render()});
+$("#hsearch").addEventListener("submit",e=>{e.preventDefault();q=$("#q").value.trim().toLowerCase();zona=$("#zona").value;render();$("#catalogo").scrollIntoView({behavior:"smooth"})});
+$("#q").addEventListener("input",()=>{q=$("#q").value.trim().toLowerCase();render()});
+$("#zona").addEventListener("change",()=>{zona=$("#zona").value;render()});
+$("#sort").addEventListener("change",()=>{sort=$("#sort").value;render()});
+$("#tools").addEventListener("click",e=>{
+ if(e.target.id==="reset"){cat="todas";q="";zona="";$("#q").value="";$("#zona").value="";document.querySelectorAll("#cats .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.c==="todas"));render();return}
+ const b=e.target.closest("[data-id]");if(b)openRent(+b.dataset.id)});
+
+// alquiler
+const iso=d=>d.toISOString().slice(0,10);
+function openRent(id){
+ cur=tools.find(x=>x.id===id);
+ $("#dTitle").textContent=cur.n;$("#dMeta").textContent=cur.o+" · "+cur.z+" · "+eur(cur.p)+" por día";
+ const t=new Date();t.setDate(t.getDate()+1);const t2=new Date(t);t2.setDate(t.getDate()+2);
+ $("#dFrom").value=iso(t);$("#dTo").value=iso(t2);$("#dFrom").min=iso(new Date());
+ $("#dMsg").innerHTML="";$("#dGo").hidden=false;sum();$("#dlg").showModal();
+}
+function days(){const a=new Date($("#dFrom").value),b=new Date($("#dTo").value);const n=Math.round((b-a)/864e5)+1;return isNaN(n)?0:n}
+function sum(){
+ const n=days();$("#dTo").min=$("#dFrom").value;
+ if(n<1){$("#dSum").innerHTML=`<tr><td colspan="2">La devolución debe ser igual o posterior a la recogida.</td></tr>`;$("#dGo").disabled=true;return}
+ $("#dGo").disabled=false;
+ const base=cur.p*n,serv=Math.round(base*COM*100)/100;
+ $("#dSum").innerHTML=`<tr><td>${eur(cur.p)} × ${n} ${n===1?"día":"días"}</td><td>${eur(base)}</td></tr>
+ <tr><td>Gastos de gestión Ziptool (${COM*100} %)</td><td>${eur(serv)}</td></tr>
+ <tr><td>Fianza (reembolsable)</td><td>${eur(cur.f)}</td></tr>
+ <tr class="tot"><td>Total a pagar hoy</td><td>${eur(base+serv+cur.f)}</td></tr>`;
+}
+$("#dFrom").addEventListener("change",sum);$("#dTo").addEventListener("change",sum);
+$("#dClose").addEventListener("click",()=>$("#dlg").close());
+$("#rent").addEventListener("submit",e=>{e.preventDefault();if(days()<1)return;
+ $("#dMsg").innerHTML=`<div class="okmsg">Solicitud enviada a ${esc(cur.o)} (simulación). Cuando acepte, quedaréis por el chat para la recogida en ${esc(cur.z)}.</div>`;$("#dGo").hidden=true});
+
+// cómo funciona
+const STEPS={inq:[["Busca","Escribe qué necesitas y filtra por tu barrio."],["Elige fechas","Ves el precio total, la fianza y la comisión antes de pagar."],["Paga seguro","El pago y la fianza quedan retenidos en Ziptool."],["Recoge y devuelve","Quedas con el vecino; al devolverla recuperas la fianza."]],
+ prop:[["Publica gratis","Sube fotos, describe el estado y pon tu precio por día."],["Recibe solicitudes","Aceptas o negocias precio y duración con cada persona."],["Entrega","Verificamos al inquilino y su fianza antes de la entrega."],["Cobra","Recibes el pago, menos la comisión, al terminar el alquiler."]]};
+const showSteps=k=>{$("#steps").innerHTML=STEPS[k].map(([h,p],i)=>`<div class="step"><div class="n">${i+1}</div><h3>${h}</h3><p>${p}</p></div>`).join("");document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===k))};
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showSteps(b.dataset.tab)));showSteps("inq");
+
+// calculadora propietario
+function calc(){const p=Math.max(0,+$("#cPrice").value||0),d=+$("#cDays").value;$("#cDaysV").textContent=d;
+ const net=p*d*(1-COM);$("#earn").textContent=eur(Math.round(net));$("#earnTxt").textContent=`al mes (${d} días × ${eur(p)}), ya descontada la comisión del ${COM*100} %`}
+["#cPrice","#cDays"].forEach(s=>$(s).addEventListener("input",calc));
+$("#cTool").addEventListener("change",()=>{const def={taladro:6,hidro:14,cesped:16,moto:14,escalera:8,lijadora:7,sierra:11};$("#cPrice").value=def[$("#cTool").value];calc()});
+$("#calc").addEventListener("submit",e=>{e.preventDefault();
+ const t=$("#cTool").value,name=$("#cName").value.trim()||"Tú",p=Math.max(1,+$("#cPrice").value||1);
+ tools.push({id:Date.now(),t,n:TIPOS[t][0]+" de "+name,o:name,z:$("#cZona").value,p,f:Math.round(p*5),d:false});
+ cat="todas";q="";zona="";sort="rel";$("#q").value="";$("#zona").value="";$("#sort").value="rel";
+ document.querySelectorAll("#cats .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.c==="todas"));
+ render();toast("Anuncio publicado en el catálogo (simulación)");$("#catalogo").scrollIntoView({behavior:"smooth"})});
+calc();render();
+
+// ===== forma jurídica
+const FORMS=[
+ {k:"aut",n:"Autónomo",socios:"Una persona",cap:"Sin capital mínimo",resp:"Ilimitada: responde con todo su patrimonio personal",fis:"IRPF, con tipos progresivos según lo que gane",v:"Es lo más sencillo para empezar, pero un accidente o daño con una herramienta alquilada (factor L3) podría alcanzar el patrimonio personal. Descartada."},
+ {k:"sl",n:"Sociedad Limitada",el:true,socios:"Desde un socio; encaja con el grupo de fundadores",cap:"1 € desde la Ley 18/2022 «Crea y Crece». Con menos de 3.000 €, el 20 % del beneficio va a reserva legal y los socios responden solidariamente hasta esa cifra si se liquida",fis:"Impuesto sobre Sociedades. Las empresas de nueva creación tributan al 15 % el primer año con beneficios y el siguiente; si se reconoce como empresa emergente (Ley 28/2022, factor P3), al 15 % hasta cuatro años",v:"Elegida. Limita el riesgo al capital aportado, cuesta poco constituirla, da imagen de empresa seria ante aseguradoras y pasarelas de pago y permite dar entrada a inversores vendiendo participaciones."},
+ {k:"sa",n:"Sociedad Anónima",socios:"Desde un socio",cap:"60.000 €, con al menos el 25 % desembolsado al constituirla",fis:"Impuesto sobre Sociedades",v:"Responsabilidad limitada, pero el capital y los trámites son excesivos para un marketplace que empieza en una sola ciudad. Descartada."},
+ {k:"coop",n:"Cooperativa",socios:"Al menos tres socios",cap:"Lo fijan los estatutos",fis:"Régimen fiscal especial de cooperativas",v:"Comparte el espíritu colaborativo, pero la gestión de una persona, un voto y las limitaciones para atraer inversores frenarían el crecimiento. Descartada."}];
+let fsel="sl";
+const showForm=()=>{const f=FORMS.find(x=>x.k===fsel);
+ $("#flist").innerHTML=FORMS.map(x=>`<button type="button" data-f="${x.k}" aria-pressed="${x.k===fsel}">${x.n}${x.el?" · elegida":""}</button>`).join("");
+ $("#fdet").innerHTML=`<h3>${f.n}</h3><dl><dt>Socios</dt><dd>${f.socios}</dd><dt>Capital mínimo</dt><dd>${f.cap}</dd><dt>Responsabilidad</dt><dd>${f.resp||"Limitada al capital aportado"}</dd><dt>Fiscalidad</dt><dd>${f.fis}</dd></dl><div class="verdict">${f.v}</div>`};
+$("#flist").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){fsel=b.dataset.f;showForm()}});showForm();
+
+// ===== PEST
+const CN={P:"Políticos",E:"Económicos",S:"Socioculturales",T:"Tecnológicos",A:"Ecológicos y ambientales",L:"Legales"};
+const SN={o:"Oportunidad",a:"Amenaza",m:"Mixto"},SC={o:"#1f4fd8",a:"#d63a2f",m:"#e0a800"};
+const F=[
+["P1","Derecho a reparar y Ley de Consumo Sostenible","o",4,"La UE impulsa alargar la vida útil de los productos con la Directiva (UE) 2024/1799, aplicable desde el 31 de julio de 2026. España la incorpora con un anteproyecto de Ley de Consumo Sostenible, aún sin completar la transposición. El marco premia reparar, reutilizar y compartir.","MITECO; El Español (31/07/2026 y 04/10/2026)",0],
+["P2","Ayudas públicas a la economía circular","o",3,"Programas europeos y estatales, como el PERTE de Economía Circular, financian proyectos de reutilización y prevención de residuos. Falta ver qué convocatorias hay abiertas y si admiten plataformas digitales.","Ministerio para la Transición Ecológica; Junta de Castilla y León",1],
+["P3","Apoyo al emprendimiento (Ley 28/2022)","o",3,"La ley de empresas emergentes da ventajas fiscales y administrativas a startups tecnológicas innovadoras. Un marketplace digital podría encajar, pero hay que comprobar los requisitos de innovación, antigüedad y escalabilidad.","BOE",1],
+["E1","Inflación elevada","m",4,"Con precios al alza las familias buscan ahorrar, y alquilar unas horas cuesta mucho menos que comprar. Pero también encarece nuestros costes y puede restar capacidad de gasto. IPC adelantado de septiembre de 2026: 4,9 %, subyacente 3,1 %.","INE, indicador adelantado del IPC (septiembre 2026)",0],
+["E2","Subida del salario mínimo","m",3,"El SMI pasa a 1.221 € al mes en 14 pagas, un 3,1 % más en 2026. Aumenta el poder adquisitivo de las rentas bajas, pero también el coste de contratar y el de los alquileres tradicionales con plantilla, nuestra competencia.","Real Decreto 126/2026 (BOE); Fieldfisher",0],
+["E3","Ingresos extra para particulares","o",3,"Con los precios al alza, rentabilizar herramientas paradas es un complemento atractivo para la oferta. Se deduce del contexto de inflación.","Encuesta propia a posibles anfitriones",1],
+["E4","Estacionalidad de la demanda","a",2,"El bricolaje y la jardinería se concentran en primavera, verano y vacaciones, con picos y valles de ingresos.","Datos de ventas del sector o Google Trends",1],
+["S1","Vida en pisos y hogares pequeños","o",4,"Quien vive en un piso tiene poco sitio para guardar una escalera o una hidrolimpiadora y las usa pocas veces. El 65 % de la población española vive en pisos (segundo porcentaje más alto de la zona euro) y el 51,8 % de los hogares está en edificios de 10 o más viviendas.","Funcas; INE, Censo 2021",0],
+["S2","Cultura de segunda mano y consumo colaborativo","o",4,"Wallapop o Vinted han normalizado comprar, vender y compartir entre particulares. Wallapop declara unos 15 millones de usuarios activos mensuales en España (dato de fuente secundaria, a contrastar).","Copilot Gestoría (fuente secundaria)",1],
+["S3","Desconfianza entre desconocidos","a",4,"Prestar algo de valor a un desconocido genera miedo a roturas, robos o impagos: es la principal barrera de adopción. Se mitiga con verificación, valoraciones, fianza y seguro (T2, T3 y L3).","Encuesta propia",1],
+["S4","Hogares más pequeños y unipersonales","o",3,"Los hogares tienen de media 2,5 miembros y los unipersonales ya son el 28 %. Suelen tener menos equipamiento y menos ayuda para las tareas, lo que amplía el público potencial.","INE, Estadística Continua de Población (1/7/2025), vía Público",0],
+["T1","Digitalización y compra online masiva","o",5,"El 96,3 % de la población de 16 a 74 años usó internet en los últimos tres meses, el 92,5 % a diario y el 59,6 % compró online; el 97,4 % de los hogares tiene conexión. La oportunidad más alta del análisis.","INE, Encuesta TIC-Hogares 2025",0],
+["T2","Pagos digitales y custodia de fianzas","o",4,"Tecnología madura: pago con tarjeta o Bizum, retención de la fianza hasta la devolución y cobro automático de comisiones con las pasarelas habituales. Falta validar los costes de la pasarela elegida.","Pasarelas de pago habituales",1],
+["T3","Verificación de identidad, geolocalización y reputación","o",4,"Perfiles verificados, mapa de herramientas cercanas y reseñas son estándar en plataformas colaborativas y reducen el riesgo percibido (S3). Falta elegir proveedor de verificación y su coste por usuario.","Proveedores de verificación",1],
+["T4","IA generativa","o",3,"Puede redactar anuncios, sugerir precios o recomendar la herramienta adecuada para un proyecto. El 37,9 % de la población de 16 a 74 años usó alguna IA en los últimos tres meses; entre los 16 y 24 años, el 75,6 %.","INE 2025, vía España Digital",0],
+["T5","Grandes plataformas y ciberseguridad","a",3,"Los grandes marketplaces generalistas podrían añadir una categoría de alquiler, y manejar pagos y datos nos expone a fraudes y ataques. Falta un mapa de competidores (Wallapop, Facebook Marketplace, alquiler de maquinaria).","Mapa de competidores pendiente",1],
+["A1","Economía circular y prevención de residuos","o",4,"La normativa prioriza prevenir y reutilizar antes que reciclar. Compartir una herramienta evita fabricar y desechar otras.","Ley 7/2022 de residuos (BOE); Directiva (UE) 2024/1799 (MITECO)",0],
+["A2","Huella de fabricar productos poco usados","o",3,"Una herramienta que se usa pocas horas al año desaprovecha el impacto de fabricarla; compartirla mejora el uso por unidad. Falta un estudio de ciclo de vida con una cifra fiable.","Estudio de ciclo de vida pendiente",1],
+["A3","Emisiones del transporte","a",2,"Si cada alquiler exige ir en coche, se pierde beneficio ambiental. Hipótesis de diseño: priorizar la cercanía, con entrega a pie o en bici.","Distancia media de los primeros alquileres",1],
+["L1","Fiscalidad de plataformas (DAC7)","a",3,"La Directiva (UE) 2021/514, aplicada por la Ley 13/2023, obliga a ciertas plataformas a informar a Hacienda de los ingresos de sus usuarios. El alquiler de herramientas no aparece expresamente, pero los ingresos tributan igual para el particular.","Ministerio de Hacienda; Guía Fiscal",1],
+["L2","Servicios digitales y normativa de consumo","a",4,"El Reglamento (UE) 2022/2065 impone a las plataformas obligaciones de transparencia (profesional o particular), trazabilidad de anunciantes y atención de reclamaciones. Falta precisar su alcance para una plataforma pequeña.","EUR-Lex",1],
+["L3","Responsabilidad civil, daños y seguros","a",5,"Si una sierra o una escalera provoca un accidente, o la herramienta se rompe o se pierde, hay que saber quién responde (Código Civil, arrendamiento de cosas; seguridad de productos). Hace falta seguro de RC, póliza de daños y condiciones generales claras. La amenaza más alta.","Abogado y aseguradoras",1],
+["L4","Protección de datos","a",3,"El RGPD y la LO 3/2018 se aplican a una plataforma que trata datos personales, de ubicación y de pago: base legal, información clara, seguridad y registro de actividades de tratamiento.","AEPD",1]];
+let pc="all",ps="all",psort="cod",open=null;
+const pct=(n,d)=>(n/d).toLocaleString("es-ES",{maximumFractionDigits:1});
+const avg=a=>a.reduce((s,x)=>s+x[3],0)/a.length;
+const n={o:0,a:0,m:0};F.forEach(f=>n[f[2]]++);
+$("#kpis").innerHTML=`<div><b>${F.length}</b><span>factores analizados</span></div><div><b style="color:${SC.o}">${n.o}</b><span>oportunidades</span></div><div><b style="color:${SC.a}">${n.a}</b><span>amenazas</span></div><div><b>${avg(F).toLocaleString("es-ES",{maximumFractionDigits:1})}</b><span>impacto medio sobre 5</span></div>`;
+$("#catsum").innerHTML=`<thead><tr><th>Categoría</th><th class="num">Oport.</th><th class="num">Amen.</th><th class="num">Mixtos</th><th class="num">Impacto medio</th></tr></thead><tbody>${Object.entries(CN).map(([k,v])=>{const a=F.filter(f=>f[0][0]===k);const c=s=>a.filter(f=>f[2]===s).length;return `<tr><td>${v}</td><td class="num">${c("o")}</td><td class="num">${c("a")}</td><td class="num">${c("m")}</td><td class="num">${avg(a).toLocaleString("es-ES",{maximumFractionDigits:1})}</td></tr>`}).join("")}</tbody>`;
+$("#fcat").innerHTML=[["all","Todas"],...Object.entries(CN)].map(([k,v])=>`<button class="chip" type="button" data-pc="${k}" aria-pressed="${k===pc}">${v}</button>`).join("");
+$("#fsig").innerHTML=[["all","Cualquier signo"],["o","Oportunidades"],["a","Amenazas"],["m","Mixtos"]].map(([k,v])=>`<button class="chip" type="button" data-ps="${k}" aria-pressed="${k===ps}">${v}</button>`).join("");
+function pest(){
+ let a=F.filter(f=>(pc==="all"||f[0][0]===pc)&&(ps==="all"||f[2]===ps));
+ if(psort==="imp")a=[...a].sort((x,y)=>y[3]-x[3]);
+ $("#frows").innerHTML=a.length?a.map(f=>`<button class="frow" type="button" data-k="${f[0]}" aria-expanded="${open===f[0]}"><code>${f[0]}</code><span>${f[1]}</span><span class="track"><i style="width:${f[3]*20}%;background:${SC[f[2]]}"></i></span><span class="sg" style="color:${SC[f[2]]}">${SN[f[2]]} · ${f[3]}</span></button>${open===f[0]?`<div class="fx"><b>${CN[f[0][0]]}</b><p>${f[4]}</p><p><b style="color:var(--ink)">Fuente:</b> ${f[5]}</p>${f[6]?'<span class="tag">Pendiente de validar</span>':""}</div>`:""}`).join(""):`<div class="empty">Ningún factor con esos filtros.</div>`;
+}
+$("#fcat").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;pc=b.dataset.pc;document.querySelectorAll("[data-pc]").forEach(c=>c.setAttribute("aria-pressed",c===b));pest()});
+$("#fsig").addEventListener("click",e=>{const b=e.target.closest("[data-ps]");if(!b)return;ps=b.dataset.ps;document.querySelectorAll("[data-ps]").forEach(c=>c.setAttribute("aria-pressed",c===b));pest()});
+$("#fsort").addEventListener("change",()=>{psort=$("#fsort").value;pest()});
+$("#frows").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;open=open===b.dataset.k?null:b.dataset.k;pest()});
+pest();
+
+// ===== estrategias
+const ST=[
+ {t:"Ofensiva",n:"Lanzamiento hiperlocal en Salamanca",x:"F1 + F2 + F3 con P1, A1, E1, E3, S1, S2, S4 y T1",d:"Concentrar el lanzamiento en uno o dos barrios con muchos pisos, en lugar de abrir en toda la ciudad, para alcanzar rápido una masa crítica de herramientas y usuarios. La inflación y la vida en pisos hacen atractivo el mensaje «no compres lo que vas a usar una sola vez», la segunda mano ya está normalizada y el marco político respalda la reutilización. La cercanía reduce emisiones (A3) y facilita la confianza.",ac:["Captar a los primeros anfitriones en esos barrios","Comunicar el ahorro comparando alquilar con comprar","Medir el impacto de forma honesta: herramientas compartidas, compras evitadas y distancia media"],k:"Herramientas publicadas, alquileres al mes y distancia media entre anfitrión e inquilino"},
+ {t:"Defensiva",n:"La confianza como ventaja competitiva",x:"F2 + F3 frente a S3, L3 y T5",d:"Integrar desde el primer día, dentro de la reserva, la verificación de identidad, las reseñas, la fianza retenida por la pasarela de pago y un seguro de responsabilidad civil. Ataca las dos mayores amenazas (desconfianza y responsabilidad por daños) y crea una capacidad distintiva que quizá no ofrecen los grandes marketplaces (T5), algo por validar en el mapa de competidores.",ac:["Elegir proveedores de verificación y pasarela de pago","Negociar la póliza con una aseguradora","Redactar condiciones generales que digan quién responde de cada daño","Dar indicaciones de uso seguro para las herramientas más peligrosas"],k:"Porcentaje de alquileres sin incidencias, número de siniestros y tiempo de resolución de reclamaciones"},
+ {t:"Supervivencia",n:"Cubrir carencias con asesoría y alianzas",x:"D1 + D2 + D3 + D4 frente a L1, L2, L4, T5 y E4",d:"Reducir el riesgo de que nuestras debilidades internas, sumadas a un entorno legal exigente, hagan inviable el proyecto. Tiene un componente adaptativo: aprovecha oportunidades (P2 y P3) para corregir la falta de recursos.",ac:["Asesoría jurídica y fiscal desde el inicio para DAC7, servicios digitales y protección de datos","Alianzas con comunidades de propietarios, asociaciones vecinales y comercios locales","Ampliar el catálogo con limpieza, mudanzas, eventos y jardinería","Solicitar ayudas de economía circular y el estatus de empresa emergente"],k:"Requisitos legales confirmados por escrito, alianzas cerradas y financiación obtenida"}];
+let si=0,done={};try{done=JSON.parse(localStorage.getItem("zt-acc")||"{}")}catch(e){}
+function strat(){
+ $("#stabs").innerHTML=ST.map((s,i)=>`<button class="chip" role="tab" type="button" data-s="${i}" aria-pressed="${i===si}">${i+1}. ${s.t}</button>`).join("");
+ const s=ST[si],c=s.ac.filter((_,j)=>done[si+"-"+j]).length;
+ $("#sbody").innerHTML=`<div class="sbody"><h3>Estrategia ${si+1}, ${s.t.toLowerCase()}: ${s.n}</h3><p class="cross">${s.x}</p><p style="margin-top:10px">${s.d}</p>
+ <h3 style="font-size:17px;margin-top:16px">Acciones · ${c} de ${s.ac.length}</h3>${s.ac.map((a,j)=>`<label class="chk"><input type="checkbox" data-a="${si}-${j}" ${done[si+"-"+j]?"checked":""}><span>${a}</span></label>`).join("")}
+ <div class="bar2"><i style="width:${c/s.ac.length*100}%"></i></div>
+ <p style="margin-top:14px;color:var(--mut)"><b style="color:var(--ink)">Indicadores:</b> ${s.k}</p></div>`;
+}
+$("#stabs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){si=+b.dataset.s;strat()}});
+$("#sbody").addEventListener("change",e=>{const k=e.target.dataset.a;if(!k)return;done[k]=e.target.checked;try{localStorage.setItem("zt-acc",JSON.stringify(done))}catch(_){}strat()});
+strat();
+
+// ===== fuentes
+const SRC={"Políticas y legales":[["Real Decreto 126/2026 (SMI 2026), BOE","https://www.boe.es/buscar/act.php?id=BOEA-2026-3815"],["Fieldfisher, resumen del RD 126/2026","https://www.fieldfisher.com/es-es/locations/espana/actualidad/salario-minimo-interprofesional-2026"],["MITECO, derecho a reparar y Directiva (UE) 2024/1799","https://www.miteco.gob.es/content/dam/miteco/es/calidad-y-evaluacion-ambiental/Boletin_N25_baja%20v4.pdf"],["El Español, la ley del Derecho a Reparar (31/07/2026)","https://www.elespanol.com/enclave-ods/historias/20260731/ley-derecho-reparar-pone-cuerdas-espana-directiva-quedo-debajo-expectativas/1003744339403_0.html"],["El Español, anteproyecto de Ley de Consumo Sostenible (04/10/2026)","https://www.elespanol.com/omicrono/20261004/vigor-reparacion-electrodomestico-inviable-deberan-ofrecer-reacondicionado/1003744393805_0.amp.html"],["Ministerio de Hacienda, reglamento DAC7 (30/01/2024)","https://www.hacienda.gob.es/Documentacion/Publico/GabineteMinistro/NotasPrensa/2024/CONSEJO-MINISTROS/30-01-24-NP-CM-RD-Reglamento-Trasposicion-DAC7.pdf"],["Guía Fiscal, DAC7 y plataformas digitales 2026","https://guiafiscal.es/autonomos/dac7-plataformas-digitales-2026/"]],
+ "Económicas":[["INE, indicador adelantado del IPC, septiembre 2026","https://www.ine.es/dyngs/Prensa/adIPC0926.htm"]],
+ "Sociales":[["Funcas, el 65 % de los españoles reside en pisos","https://www.funcas.es/wp-content/uploads/2021/03/NOTAPRENSA-3.pdf"],["Eje Prime, hogares por tipo de edificio (INE, Censo 2021)","https://ejeprime.com/files/publicaciones/free/2023/vivienda-del-futuro/index-11.html"],["Público, hogares unipersonales (INE, ECP 1/7/2025)","https://www.publico.es/sociedad/hogares-unipersonales-espana-casi-alcanzan-dos-miembros.html"],["Copilot Gestoría, DAC7 y uso de Wallapop (fuente secundaria)","https://copilotgestoria.com/blog/dac7-plataformas-digitales-2026-wallapop-vinted-airbnb-declarar-guia-gestorias"]],
+ "Tecnológicas":[["INE, Encuesta TIC en los Hogares 2025","https://www.ine.es/dyngs/Prensa/TICH2025.htm"],["España Digital, resumen de la encuesta TIC 2025","https://espanadigital.gob.es/va/actualidad/encuesta-sobre-equipamiento-y-uso-de-tic-en-los-hogares-del-ine-refleja-la-expansion-de"]]};
+$("#srcs").innerHTML=Object.entries(SRC).map(([h,l])=>`<h3>${h}</h3><ul>${l.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ul>`).join("");
+}
+</script>
+</body>
+</html>
